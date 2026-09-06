@@ -72,6 +72,37 @@ def stream_text(messages: list[dict]) -> str:
     )
 
 
+def check_async_kernel_info(timeout: int = TIMEOUT) -> None:
+    """Regression test for the control-channel kernel_info hang.
+
+    jupyterlab/jupyter_server connect to kernels through
+    ``jupyter_client``'s *async* manager/client (unlike the synchronous
+    client used elsewhere in this file) and "nudge" the kernel over the
+    control channel with a ``kernel_info_request`` before considering it
+    ready. If that hangs, real notebooks connect to a kernel that looks
+    started but never becomes ready in the UI, even though the sync
+    client above works fine.
+    """
+    import asyncio
+
+    from jupyter_client import AsyncKernelManager
+
+    async def run() -> None:
+        manager = AsyncKernelManager(kernel_name=KERNEL_NAME)
+        await manager.start_kernel()
+        client = manager.client()
+        client.start_channels()
+        try:
+            await client.wait_for_ready(timeout=timeout)
+            reply = await client.kernel_info(reply=True, timeout=timeout)
+            assert reply["msg_type"] == "kernel_info_reply", reply
+        finally:
+            client.stop_channels()
+            await manager.shutdown_kernel(now=True)
+
+    asyncio.run(run())
+
+
 def main() -> int:
     manager = KernelManager(kernel_name=KERNEL_NAME)
     manager.start_kernel()
@@ -140,11 +171,16 @@ def main() -> int:
         print(f"[ok] kernel_info reports language {lang['name']!r} ({lang['file_extension']})")
 
         print()
-        print("smoke test passed")
-        return 0
     finally:
         client.stop_channels()
         manager.shutdown_kernel(now=True)
+
+    check_async_kernel_info()
+    print("[ok] async kernel_info over the control channel (jupyter_server's connection path)")
+
+    print()
+    print("smoke test passed")
+    return 0
 
 
 if __name__ == "__main__":

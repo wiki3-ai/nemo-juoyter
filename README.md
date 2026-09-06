@@ -32,7 +32,7 @@ Prerequisites (already set up by the devcontainer):
 Register the kernel with Jupyter:
 
 ```bash
-.venv/bin/pip install -e .   # once: registers the nbconvert exporter
+.venv/bin/pip install -e ".[dev]"   # once: installs JupyterLab + registers the nbconvert exporter
 .venv/bin/python install-kernel.py
 ```
 
