@@ -5,7 +5,7 @@
       "ghcr.io/va-h/devcontainers-features/uv:1": {}
   },
   "postCreateCommand": "uv sync && uv run nemo-jupyter-install --sys-prefix",
-  "postStartCommand": "uv run jupyter lab --port=7777 --ip=0.0.0.0 --no-browser --ServerApp.token='nemo' --ServerApp.allow_origin='*'",
+  "postStartCommand": "nohup uv run jupyter lab --port=7777 --ip=0.0.0.0 --no-browser --ServerApp.token='nemo' --ServerApp.allow_origin='*'",
   "remoteUser": "vscode",
   "forwardPorts": [
     7777
