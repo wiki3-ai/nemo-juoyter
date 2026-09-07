@@ -50,7 +50,7 @@ def install(prefix: str | None = None, user: bool = False, sys_prefix: bool = Fa
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp) / KERNEL_NAME
         shutil.copytree(src, tmp_dir)
-        install_kwargs: dict = {"kernel_name": KERNEL_NAME, "overwrite": True}
+        install_kwargs: dict = {"kernel_name": KERNEL_NAME, "replace": True}
         if user:
             install_kwargs["user"] = True
         elif sys_prefix:

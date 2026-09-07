@@ -1,7 +1,3 @@
-[build-system]
-requires = ["setuptools>=64"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "nemo-jupyter"
 version = "0.1.0"
@@ -24,7 +20,6 @@ packages = ["nemo_jupyter", "nemo_jupyter.kernelspec"]
 [tool.setuptools.package-data]
 "nemo_jupyter.kernelspec" = ["kernel.json"]
 
-# Install the kernelspec automatically so Binder and Jupyter Docker Stacks
-# pick up the kernel without requiring a manual `nemo-jupyter-install` step.
-[tool.setuptools.data-files]
-"share/jupyter/kernels/nemo" = ["nemo_jupyter/kernelspec/kernel.json"]
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
